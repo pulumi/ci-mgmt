@@ -52,7 +52,7 @@ jobs:
       - name: Fetch secrets from ESC
         id: esc-secrets
         uses: pulumi/esc-action@32dda43ffe7a2ab21e6bce11c781b44a3e5623cf # v3
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app-auth
         with:
           app-id: ${{ steps.esc-secrets.outputs.PULUMI_PROVIDER_AUTOMATION_APP_ID }}
@@ -82,7 +82,7 @@ jobs:
       - name: Install mise
         uses: jdx/mise-action@8d3b0ba20a9cea7b883d922ea958553c941ab082
         with:
-          version: 2026.11.9
+          version: 2026.11.12
           install_args: go golangci-lint
           cache_key_prefix: mise-v0-${{ inputs.provider_name}}-
           working_directory: pulumi-${{ inputs.provider_name }}
@@ -171,6 +171,12 @@ jobs:
           title: "${{ inputs.downstream_test == true && '[DOWNSTREAM TEST] ' || ''}}${{ inputs.tracking_branch_name != '' && format('[{0}] ', inputs.tracking_branch_name) || '' }}Update GitHub Actions workflows."
           path: pulumi-${{ inputs.provider_name }}
           token: ${{ steps.app-auth.outputs.token }}
+      - name: Provide the approval that auto-merge needs on repos that require reviews
+        if: steps.create-pr.outputs.pull-request-operation == 'created' && inputs.automerge
+        continue-on-error: true
+        run: gh pr review --approve "${{ steps.create-pr.outputs.pull-request-url }}"
+        env:
+          GH_TOKEN: ${{ steps.esc-secrets.outputs.PULUMI_BOT_TOKEN }}
       - name: "Set PR to auto-merge"
         if: steps.create-pr.outputs.pull-request-operation == 'created' && inputs.automerge
         # Not all providers have auto-merge enabled, and we don't want to fail providers
