@@ -61,6 +61,14 @@ publishRegistry: true
 # 2026/12/02: Flipping default to true for bulk rollout. When rollout is complete, this configuration can be removed.
 npmTrustedPublishing: true
 
+# nugetTrustedPublishing publishes NuGet packages with GitHub Actions OIDC instead of NUGET_PUBLISH_KEY.
+# Keep this disabled until nuget.org has a trusted publishing policy for publish.yml.
+nugetTrustedPublishing: false
+
+# pypiTrustedPublishing publishes PyPI packages with GitHub Actions OIDC instead of PYPI_PASSWORD.
+# Keep this disabled until PyPI has a trusted publisher for publish.yml.
+pypiTrustedPublishing: false
+
 # checkoutSubmodules is used for all checkouts during CI
 # Only 3 providers use submodules: https://github.com/search?q=org%3Apulumi+path%3A.ci-mgmt.yaml+%22checkoutSubmodules%3A%22&type=code
 checkoutSubmodules: false

@@ -80,6 +80,17 @@ type Config struct {
 	// npm packages are configured for trusted publishing.
 	NPMTrustedPublishing bool `yaml:"npmTrustedPublishing"`
 
+	// NuGetTrustedPublishing publishes NuGet packages with GitHub Actions OIDC
+	// instead of NUGET_PUBLISH_KEY, logging in as the NUGET_USER ESC secret.
+	// Defaults to false so providers opt in only after nuget.org has a trusted
+	// publishing policy for publish.yml.
+	NuGetTrustedPublishing bool `yaml:"nugetTrustedPublishing"`
+
+	// PyPITrustedPublishing publishes PyPI packages with GitHub Actions OIDC
+	// instead of PYPI_PASSWORD. Defaults to false so providers opt in only after
+	// PyPI has a trusted publisher for publish.yml.
+	PyPITrustedPublishing bool `yaml:"pypiTrustedPublishing"`
+
 	// CheckoutSubmodules is used for all checkouts during CI. Defaults to
 	// false. Only 3 providers use submodules:
 	// https://github.com/search?q=org%3Apulumi+path%3A.ci-mgmt.yaml+%22checkoutSubmodules%3A%22&type=code

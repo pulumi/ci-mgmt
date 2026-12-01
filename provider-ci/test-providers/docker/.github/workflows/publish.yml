@@ -205,6 +205,8 @@ jobs:
         sdk: all
         version: ${{ inputs.version }}
         npmTrustedPublishing: true
+        nugetTrustedPublishing: false
+        pypiTrustedPublishing: false
       env:
         PYPI_USERNAME: __token__
         PYPI_PASSWORD: ${{ steps.esc-secrets.outputs.PYPI_API_TOKEN }}
@@ -222,6 +224,8 @@ jobs:
         sdk: all,!java
         version: ${{ inputs.version }}
         npmTrustedPublishing: true
+        nugetTrustedPublishing: false
+        pypiTrustedPublishing: false
       env:
         PYPI_USERNAME: __token__
         PYPI_PASSWORD: ${{ steps.esc-secrets.outputs.PYPI_API_TOKEN }}

@@ -1,4 +1,6 @@
 provider: aws
+nugetTrustedPublishing: true
+pypiTrustedPublishing: true
 disableMajorProviderUpgrades: true
 lint: false
 major-version: 7
