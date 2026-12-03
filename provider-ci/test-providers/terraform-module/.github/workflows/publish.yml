@@ -161,6 +161,9 @@ jobs:
 
   verify_release:
     name: verify_release
+    # A skipped publish_<language> job (skipJavaSdk on the default branch) would
+    # otherwise skip this job through publish_sdk.
+    if: ${{ !cancelled() && !failure() }}
     needs: publish
     permissions:
       contents: write
