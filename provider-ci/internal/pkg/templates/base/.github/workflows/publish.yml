@@ -138,40 +138,8 @@ jobs:
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 #{{ if not .Config.NoSchema }}#
-#{{- /* Mirror pulumi-package-publisher's sdk filter, so a language that publish.sdk excludes gets no job. */}}#
-#{{- $sdk := .Config.Publish.SDK }}#
-#{{- $all := and (contains "all" $sdk) (not (contains "!all" $sdk)) }}#
-#{{- $nodejs := and (or $all (contains "nodejs" $sdk)) (not (contains "!nodejs" $sdk)) }}#
-#{{- $dotnet := and (or $all (contains "dotnet" $sdk)) (not (contains "!dotnet" $sdk)) }}#
-#{{- $python := and (or $all (contains "python" $sdk)) (not (contains "!python" $sdk)) }}#
-#{{- $java := and (or $all (contains "java" $sdk)) (not (contains "!java" $sdk)) }}#
-#{{- /* Each publish_<language> job sets up only what its registry needs, so one registry failing
-       does not block the others and `gh run rerun --failed` retries only that registry.
-       The checkout is sparse: mise only needs its config and the go.mod that pins the Pulumi CLI.
-       MISE_EXPERIMENTAL=false stops the mise.toml postinstall hook (`mise deps install`)
-       from installing every other tool after install_args. */}}#
-#{{- $checkout := printf `    - name: Checkout Repo
-      uses: %s
-      with:
-        # Only what mise needs to resolve tool versions.
-        sparse-checkout: |
-          /*.toml
-          /.config/
-          %s
-        sparse-checkout-cone-mode: false
-        persist-credentials: false` .Config.ActionVersions.Checkout (printf "/%s/go.mod" .Config.ModulePath | clean) }}#
-#{{- $mise := printf `    - name: Setup mise
-      uses: jdx/mise-action@8d3b0ba20a9cea7b883d922ea958553c941ab082
-      env:
-        MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
-        # Keep the postinstall hook from installing the rest of the toolchain.
-        MISE_EXPERIMENTAL: "false"
-      with:
-        version: %s
-        add_shims_to_path: false
-        github_token: ${{ github.token }}
-        cache: false` .Config.MiseVersion }}#
-#{{- if $nodejs }}#
+#{{- /* One job per registry, so `gh run rerun --failed` retries only the registry that failed. */}}#
+#{{- if .Config.Publish.Publishes "nodejs" }}#
   publish_nodejs:
     name: publish_nodejs
     needs: publish
@@ -182,11 +150,11 @@ jobs:
       MISE_ENV: publish
 #{{- end }}#
     steps:
-#{{ $checkout }}#
+#{{- template "publish-checkout" .Config }}#
 #{{- if not .Config.NPMTrustedPublishing }}#
     #{{- .Config | renderEscStep | indent 4 }}#
 #{{- end }}#
-#{{ $mise }}#
+#{{- template "publish-mise" .Config }}#
         # `pulumi package publish-sdk` does the publish; pulumictl validates the version.
         install_args: github:pulumi/pulumi github:pulumi/pulumictl
     - name: Setup Node
@@ -207,15 +175,15 @@ jobs:
         NODE_AUTH_TOKEN: ${{ steps.esc-secrets.outputs.NPM_TOKEN }}
         #{{- end }}#
 #{{ end }}#
-#{{- if $dotnet }}#
+#{{- if .Config.Publish.Publishes "dotnet" }}#
   publish_dotnet:
     name: publish_dotnet
     needs: publish
     runs-on: #{{ .Config.Runner.Default }}#
     steps:
-#{{ $checkout }}#
+#{{- template "publish-checkout" .Config }}#
     #{{- .Config | renderEscStep | indent 4 }}#
-#{{ $mise }}#
+#{{- template "publish-mise" .Config }}#
         install_args: vfox:version-fox/vfox-dotnet
     - name: Publish .NET SDK
       uses: pulumi/pulumi-package-publisher@v0.2.0
@@ -233,17 +201,17 @@ jobs:
         NUGET_PUBLISH_KEY: ${{ steps.esc-secrets.outputs.NUGET_PUBLISH_KEY }}
         #{{- end }}#
 #{{ end }}#
-#{{- if $python }}#
+#{{- if .Config.Publish.Publishes "python" }}#
   publish_python:
     name: publish_python
     needs: publish
     runs-on: #{{ .Config.Runner.Default }}#
     steps:
-#{{ $checkout }}#
+#{{- template "publish-checkout" .Config }}#
 #{{- if not .Config.PyPITrustedPublishing }}#
     #{{- .Config | renderEscStep | indent 4 }}#
 #{{- end }}#
-#{{ $mise }}#
+#{{- template "publish-mise" .Config }}#
         install_args: python
     - name: Publish Python SDK
       uses: pulumi/pulumi-package-publisher@v0.2.0
@@ -259,16 +227,16 @@ jobs:
         PYPI_PASSWORD: ${{ steps.esc-secrets.outputs.PYPI_API_TOKEN }}
         #{{- end }}#
 #{{ end }}#
-#{{- if $java }}#
+#{{- if .Config.Publish.Publishes "java" }}#
   publish_java:
     name: publish_java
     needs: publish
     if: inputs.skipJavaSdk == false
     runs-on: #{{ .Config.Runner.Default }}#
     steps:
-#{{ $checkout }}#
+#{{- template "publish-checkout" .Config }}#
     #{{- .Config | renderEscStep | indent 4 }}#
-#{{ $mise }}#
+#{{- template "publish-mise" .Config }}#
         # Gradle comes from the publisher's gradle-build-action.
         install_args: java
     - name: Publish Java SDK
@@ -290,16 +258,16 @@ jobs:
     # registries. Downstream jobs keep depending on publish_sdk and its python_version output.
     needs:
     - publish
-    #{{- if $nodejs }}#
+    #{{- if .Config.Publish.Publishes "nodejs" }}#
     - publish_nodejs
     #{{- end }}#
-    #{{- if $dotnet }}#
+    #{{- if .Config.Publish.Publishes "dotnet" }}#
     - publish_dotnet
     #{{- end }}#
-    #{{- if $python }}#
+    #{{- if .Config.Publish.Publishes "python" }}#
     - publish_python
     #{{- end }}#
-    #{{- if $java }}#
+    #{{- if .Config.Publish.Publishes "java" }}#
     - publish_java
     #{{- end }}#
     if: ${{ !cancelled() && !failure() }}
@@ -453,4 +421,29 @@ jobs:
       skipGoSdk: ${{ inputs.skipGoSdk }}
 #{{- if not .Config.NoSchema }}#
       pythonVersion: ${{ needs.publish_sdk.outputs.python_version }}
+#{{- end }}#
+#{{- define "publish-checkout" }}#
+    - name: Checkout Repo
+      uses: #{{ .ActionVersions.Checkout }}#
+      with:
+        # Only what mise needs to resolve tool versions.
+        sparse-checkout: |
+          /*.toml
+          /.config/
+          #{{ printf "/%s/go.mod" .ModulePath | clean }}#
+        sparse-checkout-cone-mode: false
+        persist-credentials: false
+#{{- end }}#
+#{{- define "publish-mise" }}#
+    - name: Setup mise
+      uses: jdx/mise-action@8d3b0ba20a9cea7b883d922ea958553c941ab082
+      env:
+        MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
+        # Keep the postinstall hook from installing the rest of the toolchain.
+        MISE_EXPERIMENTAL: "false"
+      with:
+        version: #{{ .MiseVersion }}#
+        add_shims_to_path: false
+        github_token: ${{ github.token }}
+        cache: false
 #{{- end }}#
