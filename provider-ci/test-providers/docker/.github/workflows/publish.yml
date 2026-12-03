@@ -52,6 +52,10 @@ jobs:
     - name: Validate skipGoSdk
       if: inputs.skipGoSdk && inputs.isPrerelease == false
       run: echo "Can't skip Go SDK for stable releases. This is likely a bug in the calling workflow." && exit 1
+    - name: Validate skipJavaSdk
+      # A skipped publish_java would also skip create_docs_build and clean_up_release_labels.
+      if: inputs.skipJavaSdk && inputs.isPrerelease == false
+      run: echo "Can't skip Java SDK for stable releases. This is likely a bug in the calling workflow." && exit 1
     - name: Checkout Repo
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -152,6 +156,9 @@ jobs:
     name: publish_nodejs
     needs: publish
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing.
     steps:
     - name: Checkout Repo
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -164,10 +171,12 @@ jobs:
         sparse-checkout-cone-mode: false
         persist-credentials: false
     - name: Setup mise
-      uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       env:
         MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
-        # Keep the postinstall hook from installing the rest of the toolchain.
+        # The postinstall hook runs `mise deps`, which needs experimental features. With
+        # them off the hook fails with a logged warning instead of installing the rest
+        # of the toolchain, so only install_args is installed.
         MISE_EXPERIMENTAL: "false"
       with:
         version: 2026.10.21
@@ -194,6 +203,9 @@ jobs:
     name: publish_dotnet
     needs: publish
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # ESC and NuGet trusted publishing.
     steps:
     - name: Checkout Repo
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -220,10 +232,12 @@ jobs:
         export-environment-variables: "false"
         pulumi-access-token: ${{ steps.esc-auth.outputs.pulumi-access-token }}
     - name: Setup mise
-      uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       env:
         MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
-        # Keep the postinstall hook from installing the rest of the toolchain.
+        # The postinstall hook runs `mise deps`, which needs experimental features. With
+        # them off the hook fails with a logged warning instead of installing the rest
+        # of the toolchain, so only install_args is installed.
         MISE_EXPERIMENTAL: "false"
       with:
         version: 2026.10.21
@@ -244,6 +258,11 @@ jobs:
     name: publish_python
     needs: publish
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # ESC and PyPI trusted publishing.
+    outputs:
+      python_version: ${{ steps.python_version.outputs.version }}
     steps:
     - name: Checkout Repo
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -270,10 +289,12 @@ jobs:
         export-environment-variables: "false"
         pulumi-access-token: ${{ steps.esc-auth.outputs.pulumi-access-token }}
     - name: Setup mise
-      uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       env:
         MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
-        # Keep the postinstall hook from installing the rest of the toolchain.
+        # The postinstall hook runs `mise deps`, which needs experimental features. With
+        # them off the hook fails with a logged warning instead of installing the rest
+        # of the toolchain, so only install_args is installed.
         MISE_EXPERIMENTAL: "false"
       with:
         version: 2026.10.21
@@ -290,12 +311,24 @@ jobs:
       env:
         PYPI_USERNAME: __token__
         PYPI_PASSWORD: ${{ steps.esc-secrets.outputs.PYPI_API_TOKEN }}
+    # Read after the publisher has extracted the built SDK over sdk/python; the
+    # checked-in pyproject.toml only carries a placeholder version.
+    - name: Extract python version
+      id: python_version
+      working-directory: sdk/python
+      run: |
+        pip install toml-cli==0.7.0
+        version=$(toml get --toml-path pyproject.toml project.version)
+        echo "version=${version}" >> "$GITHUB_OUTPUT"
 
   publish_java:
     name: publish_java
     needs: publish
     if: inputs.skipJavaSdk == false
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # ESC.
     steps:
     - name: Checkout Repo
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -322,10 +355,12 @@ jobs:
         export-environment-variables: "false"
         pulumi-access-token: ${{ steps.esc-auth.outputs.pulumi-access-token }}
     - name: Setup mise
-      uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       env:
         MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
-        # Keep the postinstall hook from installing the rest of the toolchain.
+        # The postinstall hook runs `mise deps`, which needs experimental features. With
+        # them off the hook fails with a logged warning instead of installing the rest
+        # of the toolchain, so only install_args is installed.
         MISE_EXPERIMENTAL: "false"
       with:
         version: 2026.10.21
@@ -350,7 +385,8 @@ jobs:
     name: publish_sdk
     # Runs once every publish_<language> job has succeeded or been skipped (skipJavaSdk),
     # keeping the old ordering where the Go SDK tag is pushed only after the other
-    # registries. Downstream jobs keep depending on publish_sdk and its python_version output.
+    # registries. Downstream jobs keep depending on publish_sdk and its python_version
+    # output, which passes through publish_python's.
     needs:
     - publish
     - publish_nodejs
@@ -360,7 +396,7 @@ jobs:
     if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-latest
     outputs:
-      python_version: ${{ steps.python_version.outputs.version }}
+      python_version: ${{ needs.publish_python.outputs.python_version }}
     steps:
     - name: Checkout Repo
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -417,13 +453,6 @@ jobs:
           go.*
           go/**
           !*.tar.gz
-    - name: Extract python version
-      id: python_version
-      working-directory: sdk/python
-      run: |
-        pip install toml-cli==0.7.0
-        version=$(toml get --toml-path pyproject.toml project.version)
-        echo "version=${version}" >> "$GITHUB_OUTPUT"
   create_docs_build:
     name: create_docs_build
     needs: publish_sdk

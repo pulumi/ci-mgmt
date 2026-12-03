@@ -383,3 +383,30 @@ func TestLoadDefaultConfigLoadsMiseActionVersion(t *testing.T) {
 		t.Fatalf("expected ActionVersions.MiseAction to be populated from action-versions.yml, got %q", config.ActionVersions.MiseAction)
 	}
 }
+
+func TestPublishPublishes(t *testing.T) {
+	tests := []struct {
+		sdk      string
+		language string
+		want     bool
+	}{
+		{"all", "nodejs", true},
+		{"all,!java", "java", false},
+		{"all,!java", "python", true},
+		{"nodejs,python", "python", true},
+		{"nodejs,python", "dotnet", false},
+		{"!all,nodejs", "nodejs", true},
+		{"!all,nodejs", "python", false},
+		{"", "nodejs", false},
+		{"All", "nodejs", true},
+		{"NodeJS,Python", "python", true},
+		{"ALL,!Java", "java", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.sdk+"/"+tt.language, func(t *testing.T) {
+			if got := (publish{SDK: tt.sdk}).Publishes(tt.language); got != tt.want {
+				t.Fatalf("Publishes(%q) with sdk %q = %v, want %v", tt.language, tt.sdk, got, tt.want)
+			}
+		})
+	}
+}
