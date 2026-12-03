@@ -318,15 +318,20 @@ jobs:
       with:
         repository: ${{ github.repository }}
         base-ref: ${{ github.sha }}
-        source: sdk
-        path: sdk
+        source: #{{ .Config.SDKModuleDir }}#
+        path: #{{ .Config.SDKModuleDir }}#
         version: ${{ inputs.version }}
         additive: false
+        #{{- if eq .Config.SDKModuleDir "sdk" }}#
         # Avoid including other language SDKs & artifacts in the commit
         files: |
           go.*
           go/**
           !*.tar.gz
+        #{{- else }}#
+        # The module dir holds only the Go module, so publish all of it.
+        files: "**"
+        #{{- end }}#
     - name: Extract python version
       id: python_version
       working-directory: sdk/python

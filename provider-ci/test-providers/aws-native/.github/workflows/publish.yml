@@ -183,16 +183,12 @@ jobs:
         set-env: PROVIDER_VERSION
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    - name: Download go SDK
-      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+    # Download and publish steps match base publish.yml's Go SDK steps.
+    - name: Download Go SDK
+      uses: ./.github/actions/download-sdk
       with:
-        name: go-sdk.tar.gz
-        path: ${{ github.workspace}}/sdk/
-    - name: Uncompress go SDK
-      run: tar -zxf ${{github.workspace}}/sdk/go.tar.gz -C
-        ${{github.workspace}}/sdk/go
-    - name: Publish Go SDK
-      uses: pulumi/publish-go-sdk-action@v1
+        language: go
+    - uses: pulumi/publish-go-sdk-action@v1
       with:
         repository: ${{ github.repository }}
         base-ref: ${{ github.sha }}
@@ -200,7 +196,8 @@ jobs:
         path: sdk
         version: ${{ steps.version.outputs.version }}
         additive: false
-        files: |-
+        # Avoid including other language SDKs & artifacts in the commit
+        files: |
           go.*
           go/**
           !*.tar.gz
