@@ -75,15 +75,6 @@ func GeneratePackage(opts GenerateOpts) error {
 		opts.Config.MaintenanceReleaseDay = 1
 	}
 
-	if tag := opts.Config.Publish.NpmDistTag; tag != "" {
-		if !npmDistTagPattern.MatchString(tag) {
-			return fmt.Errorf("publish.npmDistTag %q is invalid: it may only contain letters, digits, '.', '_' and '-'", tag)
-		}
-		if !publishesNodejs(opts.Config.Publish.SDK) {
-			return fmt.Errorf("publish.npmDistTag requires nodejs in publish.sdk, got %q", opts.Config.Publish.SDK)
-		}
-	}
-
 	if v := opts.Config.Publish.PulumiVersion; v != "" && !pulumiVersionPattern.MatchString(v) {
 		return fmt.Errorf("publish.pulumiVersion %q is invalid: it must be an exact version such as 3.274.1", v)
 	}
@@ -125,29 +116,10 @@ func GeneratePackage(opts GenerateOpts) error {
 	return nil
 }
 
-// npmDistTagPattern restricts publish.npmDistTag to characters that are safe
-// to render into the publish workflow.
-var npmDistTagPattern = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
-
 // pulumiVersionPattern restricts publish.pulumiVersion to an exact version,
 // optionally with a prerelease suffix, so it is safe to render into the
 // publish workflow and does not float like "latest".
 var pulumiVersionPattern = regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$`)
-
-// publishesNodejs reports whether a pulumi-package-publisher sdk input such as
-// "all", "all,!python" or "nodejs,go" includes the Node.js SDK.
-func publishesNodejs(sdk string) bool {
-	included := false
-	for _, s := range strings.Split(sdk, ",") {
-		switch strings.TrimSpace(s) {
-		case "all", "nodejs":
-			included = true
-		case "!nodejs":
-			return false
-		}
-	}
-	return included
-}
 
 // workflowCleanAllowList contains workflow directory entries that should never
 // be deleted by cleanGithubWorkflows, regardless of naming convention.
