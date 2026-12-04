@@ -62,11 +62,13 @@ publishRegistry: true
 npmTrustedPublishing: true
 
 # nugetTrustedPublishing publishes NuGet packages with GitHub Actions OIDC instead of NUGET_PUBLISH_KEY.
-# Keep this disabled until nuget.org has a trusted publishing policy for publish.yml.
+# Keep this disabled until nuget.org has a trusted publishing policy for the workflow that
+# publishes: publish.yml, or build.yml, prerelease.yml and release.yml on template: native.
 nugetTrustedPublishing: false
 
 # pypiTrustedPublishing publishes PyPI packages with GitHub Actions OIDC instead of PYPI_PASSWORD.
-# Keep this disabled until PyPI has a trusted publisher for publish.yml.
+# Keep this disabled until PyPI has a trusted publisher for the workflow that
+# publishes: publish.yml, or build.yml, prerelease.yml and release.yml on template: native.
 pypiTrustedPublishing: false
 
 # checkoutSubmodules is used for all checkouts during CI
