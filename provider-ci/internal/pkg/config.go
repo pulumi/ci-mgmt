@@ -397,6 +397,11 @@ type Config struct {
 	// UsePythonPackageGenSdk controls whether we use the Python SDK generation via package gen-sdk
 	UsePythonPackageGenSdk bool `yaml:"usePythonPackageGenSdk"`
 
+	// UseGeneratedSdkReadmes publishes the README that SDK generation writes
+	// from the schema's language.<lang>.readme in the Node.js and Python
+	// packages, instead of the repository's root README.md.
+	UseGeneratedSdkReadmes bool `yaml:"useGeneratedSdkReadmes"`
+
 	// UseProviderBinarySchemaGen controls whether to use the provider binary
 	// directly for schema generation via "pulumi package get-schema" instead of
 	// the traditional codegen binary approach.
