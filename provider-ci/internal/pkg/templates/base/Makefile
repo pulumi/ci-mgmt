@@ -243,7 +243,7 @@ build_nodejs: .make/build_nodejs
 	cd sdk/nodejs/ && \
 		yarn install && \
 		yarn run tsc && \
-		cp ../../README.md ../../LICENSE package.json yarn.lock ./bin/
+		cp #{{ if .Config.UseGeneratedSdkReadmes }}#README.md#{{ else }}#../../README.md#{{ end }}# ../../LICENSE package.json yarn.lock ./bin/
 	@touch $@
 .PHONY: generate_nodejs build_nodejs
 
@@ -263,7 +263,9 @@ build_python: .make/build_python
 	$(PRE_GEN_SDK_PYTHON)
 	$(GEN_ENVS) $(WORKING_DIR)/bin/$(CODEGEN) python --out sdk/python/
 	printf "module fake_python_module // Exclude this directory from Go tools\n\ngo 1.17\n" > sdk/python/go.mod
+#{{- if not .Config.UseGeneratedSdkReadmes }}#
 	cp README.md sdk/python/
+#{{- end }}#
 	$(POST_GEN_SDK_PYTHON)
 	@touch $@
 #{{- end }}#
