@@ -578,7 +578,7 @@ func loadDefaultConfig() (Config, error) {
 							config.ActionVersions.UploadArtifact = uses
 						case "pulumi/pulumi-upgrade-provider-action":
 							config.ActionVersions.UpgradeProviderAction = uses
-						case "jlumbroso/free-disk-space":
+						case "lumbroso-commons/free-disk-space":
 							config.ActionVersions.FreeDiskSpace = uses
 						case "pulumi/provider-version-action":
 							config.ActionVersions.ProviderVersionAction = uses
