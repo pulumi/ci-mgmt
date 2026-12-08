@@ -520,82 +520,20 @@ jobs:
         status: ${{ job.status }}
       env:
         SLACK_WEBHOOK_URL: ${{ steps.esc-secrets.outputs.SLACK_WEBHOOK_URL }}
-  publish_sdk:
-    runs-on: ubuntu-latest
+  publish_sdks:
+    name: publish_sdks
     needs: publish
-    name: publish_sdk
+    # publish.yml's jobs can only narrow these; publish_go_sdk inherits them as is.
     permissions:
-      contents: read
-      id-token: write # For ESC secrets.
-    steps:
-    - name: Checkout Repo
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        lfs: true
-#{{- .Config | renderEscStep | indent 4 }}#
-#{{- if .Config.GitHubApp.Enabled }}#
-    - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-      id: app-auth
-      with:
-        app-id: ${{ steps.esc-secrets.outputs.PULUMI_PROVIDER_AUTOMATION_APP_ID }}
-        private-key: ${{ steps.esc-secrets.outputs.PULUMI_PROVIDER_AUTOMATION_PRIVATE_KEY }}
-        owner: ${{ github.repository_owner }}
-#{{- end }}#
-    - id: version
-      name: Set Provider Version
-      uses: pulumi/provider-version-action@c4f719182e607d0d8322f148f168d3372838e681 # v2.0.0
-      with:
-        set-env: PROVIDER_VERSION
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    - name: Setup Tools
-      uses: ./.github/actions/setup-tools
-      with:
-        github_token: #{{ if .Config.GitHubApp.Enabled }}#${{ steps.app-auth.outputs.token }}#{{ else }}#${{ steps.esc-secrets.outputs.PULUMI_BOT_TOKEN }}#{{ end }}#
-    - name: Setup Node
-      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-      with:
-        # we don't set node-version because we install with mise.
-        # this step is needed to setup npm auth
-        registry-url: https://registry.npmjs.org
-    - name: Publish SDKs
-      # Main builds do not publish the Java and Go SDKs.
-      uses: pulumi/pulumi-package-publisher@v0.2.0
-      with:
-        sdk: nodejs,python,dotnet
-        version: ${{ steps.version.outputs.version }}
-        npmTrustedPublishing: #{{ .Config.NPMTrustedPublishing }}#
-        nugetTrustedPublishing: #{{ .Config.NuGetTrustedPublishing }}#
-        #{{- if .Config.NuGetTrustedPublishing }}#
-        nugetUser: ${{ steps.esc-secrets.outputs.NUGET_USER }}
-        #{{- end }}#
-        pypiTrustedPublishing: #{{ .Config.PyPITrustedPublishing }}#
-      env:
-        #{{- if .Config.PyPITrustedPublishing }}#
-        PYPI_PASSWORD: ""
-        #{{- else }}#
-        PYPI_USERNAME: __token__
-        PYPI_PASSWORD: ${{ steps.esc-secrets.outputs.PYPI_API_TOKEN }}
-        #{{- end }}#
-        #{{- if .Config.NPMTrustedPublishing }}#
-        NODE_AUTH_TOKEN: ""
-        #{{- else }}#
-        NODE_AUTH_TOKEN: ${{ steps.esc-secrets.outputs.NPM_TOKEN }}
-        #{{- end }}#
-        #{{- if .Config.NuGetTrustedPublishing }}#
-        NUGET_PUBLISH_KEY: ""
-        #{{- else }}#
-        NUGET_PUBLISH_KEY: ${{ steps.esc-secrets.outputs.NUGET_PUBLISH_KEY }}
-        #{{- end }}#
-    - if: failure() && github.event_name == 'push'
-      name: Notify Slack
-      uses: 8398a7/action-slack@77eaa4f1c608a7d68b38af4e3f739dcd8cba273e # v3.19.0
-      with:
-        author_name: Failure in publishing SDK
-        fields: repo,commit,author,action
-        status: ${{ job.status }}
-      env:
-        SLACK_WEBHOOK_URL: ${{ steps.esc-secrets.outputs.SLACK_WEBHOOK_URL }}
+      contents: write
+      pull-requests: write
+      id-token: write
+    uses: ./.github/workflows/publish.yml
+    secrets: inherit
+    with:
+      isPrerelease: true
+      # Main builds publish only the Node.js, Python and .NET SDKs.
+      skipJavaAndGoSdks: true
 #{{- if .Config.Lint }}#
   lint:
     if: github.repository == '#{{ .Repository }}#'
