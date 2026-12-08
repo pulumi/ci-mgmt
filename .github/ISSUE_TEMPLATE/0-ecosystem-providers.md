@@ -52,6 +52,7 @@ assignees: ''
 - [ ] [aiven](https://github.com/pulumi/pulumi-aiven)
 - [ ] [akamai](https://github.com/pulumi/pulumi-akamai)
 - [ ] [alicloud](https://github.com/pulumi/pulumi-alicloud)
+- [ ] [anthropic](https://github.com/pulumi/pulumi-anthropic)
 - [ ] [archive](https://github.com/pulumi/pulumi-archive)
 - [ ] [artifactory](https://github.com/pulumi/pulumi-artifactory)
 - [ ] [azuredevops](https://github.com/pulumi/pulumi-azuredevops)
