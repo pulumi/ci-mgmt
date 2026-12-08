@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"gopkg.in/yaml.v3"
@@ -524,6 +525,14 @@ type publish struct {
 	// .config/mise.toml via MISE_ENV=publish. Must be an exact version such
 	// as 3.274.1.
 	PulumiVersion string `yaml:"pulumiVersion"`
+}
+
+// Publishes reports whether the publish.sdk filter includes language. It
+// mirrors pulumi-package-publisher's own filter, including its substring
+// matching, so a job exists exactly when the publisher would publish.
+func (p publish) Publishes(language string) bool {
+	all := strings.Contains(p.SDK, "all") && !strings.Contains(p.SDK, "!all")
+	return (all || strings.Contains(p.SDK, language)) && !strings.Contains(p.SDK, "!"+language)
 }
 
 func loadDefaultConfig() (Config, error) {
