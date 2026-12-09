@@ -75,11 +75,6 @@ type Config struct {
 	// https://github.com/search?q=org%3Apulumi+path%3A.ci-mgmt.yaml+%22publishRegistry%3A%22&type=code
 	PublishRegistry bool `yaml:"publishRegistry"`
 
-	// NPMTrustedPublishing publishes npm packages with GitHub Actions OIDC instead
-	// of NODE_AUTH_TOKEN. Defaults to false so providers opt in only after their
-	// npm packages are configured for trusted publishing.
-	NPMTrustedPublishing bool `yaml:"npmTrustedPublishing"`
-
 	// NuGetTrustedPublishing publishes NuGet packages with GitHub Actions OIDC
 	// instead of NUGET_PUBLISH_KEY, logging in as the NUGET_USER ESC secret.
 	// Defaults to false so providers opt in only after nuget.org has a trusted
@@ -304,6 +299,10 @@ type Config struct {
 	// MakeTemplate has no effect but is set by 78 providers.
 	// https://github.com/search?q=org%3Apulumi+path%3A.ci-mgmt.yaml+%22makeTemplate%3A%22&type=code
 	MakeTemplate string `yaml:"makeTemplate"`
+
+	// NPMTrustedPublishing has no effect as it is the default now, but is set by some providers.
+	// https://github.com/search?q=org%3Apulumi+path%3A.ci-mgmt.yaml+%22npmTrustedPublishing%3A%22&type=code
+	NPMTrustedPublishing bool `yaml:"npmTrustedPublishing"`
 
 	// Customizes the name of the "gen" program.
 	// Defaults to "tfgen" for bridged providers and "gen" for generic providers.

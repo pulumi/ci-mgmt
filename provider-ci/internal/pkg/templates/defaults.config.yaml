@@ -57,10 +57,6 @@ providerDefaultBranch: master
 # This is disabled in 5 repos: https://github.com/search?q=org%3Apulumi+path%3A.ci-mgmt.yaml+%22publishRegistry%3A%22&type=code
 publishRegistry: true
 
-# npmTrustedPublishing publishes npm packages with GitHub Actions OIDC instead of NODE_AUTH_TOKEN.
-# 2026/12/02: Flipping default to true for bulk rollout. When rollout is complete, this configuration can be removed.
-npmTrustedPublishing: true
-
 # nugetTrustedPublishing publishes NuGet packages with GitHub Actions OIDC instead of NUGET_PUBLISH_KEY.
 # Keep this disabled until nuget.org has a trusted publishing policy for publish.yml.
 nugetTrustedPublishing: false
