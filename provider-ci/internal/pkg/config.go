@@ -300,10 +300,6 @@ type Config struct {
 	// https://github.com/search?q=org%3Apulumi+path%3A.ci-mgmt.yaml+%22makeTemplate%3A%22&type=code
 	MakeTemplate string `yaml:"makeTemplate"`
 
-	// NPMTrustedPublishing has no effect as it is the default now, but is set by some providers.
-	// https://github.com/search?q=org%3Apulumi+path%3A.ci-mgmt.yaml+%22npmTrustedPublishing%3A%22&type=code
-	NPMTrustedPublishing bool `yaml:"npmTrustedPublishing"`
-
 	// Customizes the name of the "gen" program.
 	// Defaults to "tfgen" for bridged providers and "gen" for generic providers.
 	GenName string `yaml:"genName"`
