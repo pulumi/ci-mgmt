@@ -468,6 +468,7 @@ type actionVersions struct {
 	Checkout                string `yaml:"checkout"`
 	DownloadArtifact        string `yaml:"downloadArtifact"`
 	PathsFilter             string `yaml:"pathsFilter"`
+	CommitStatus            string `yaml:"commitStatus"`
 	PrComment               string `yaml:"prComment"`
 	FindComment             string `yaml:"findComment"`
 	UploadArtifact          string `yaml:"uploadArtifact"`
@@ -565,6 +566,8 @@ func loadDefaultConfig() (Config, error) {
 							config.ActionVersions.DownloadArtifact = uses
 						case "dorny/paths-filter":
 							config.ActionVersions.PathsFilter = uses
+						case "guibranco/github-status-action-v2":
+							config.ActionVersions.CommitStatus = uses
 						case "peter-evans/create-or-update-comment":
 							config.ActionVersions.PrComment = uses
 						case "peter-evans/find-comment":
