@@ -373,3 +373,13 @@ func TestGeneratePackageDeletesStaleMisePublishConfig(t *testing.T) {
 		t.Fatalf("expected .config/mise.publish.toml to be absent, got err %v", err)
 	}
 }
+
+func TestLoadDefaultConfigLoadsMiseActionVersion(t *testing.T) {
+	config, err := loadDefaultConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(config.ActionVersions.MiseAction, "jdx/mise-action@") {
+		t.Fatalf("expected ActionVersions.MiseAction to be populated from action-versions.yml, got %q", config.ActionVersions.MiseAction)
+	}
+}

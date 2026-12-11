@@ -63,7 +63,7 @@ jobs:
           owner: ${{ github.repository_owner }}
 #{{- end }}#
       - name: Setup mise
-        uses: jdx/mise-action@8d3b0ba20a9cea7b883d922ea958553c941ab082
+        uses: #{{ .Config.ActionVersions.MiseAction }}#
         env:
           MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
         with:

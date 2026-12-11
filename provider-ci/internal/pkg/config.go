@@ -478,6 +478,7 @@ type actionVersions struct {
 	Codecov                 string `yaml:"codeCov"`
 	VerifyProviderRelease   string `yaml:"verifyProviderRelease"`
 	CreateGithubAppToken    string `yaml:"createGithubAppToken"`
+	MiseAction              string `yaml:"miseAction"`
 }
 
 type toolVersions struct {
@@ -586,6 +587,8 @@ func loadDefaultConfig() (Config, error) {
 							config.ActionVersions.Codecov = uses
 						case "actions/create-github-app-token":
 							config.ActionVersions.CreateGithubAppToken = uses
+						case "jdx/mise-action":
+							config.ActionVersions.MiseAction = uses
 						}
 					}
 				}
