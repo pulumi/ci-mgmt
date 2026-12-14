@@ -191,6 +191,7 @@ jobs:
       with:
         sdk: #{{ .Config.Publish.SDK }}#
         version: ${{ inputs.version }}
+        npmTrustedPublishing: true
         nugetTrustedPublishing: #{{ .Config.NuGetTrustedPublishing }}#
         #{{- if .Config.NuGetTrustedPublishing }}#
         nugetUser: ${{ steps.esc-secrets.outputs.NUGET_USER }}
@@ -203,6 +204,7 @@ jobs:
         PYPI_USERNAME: __token__
         PYPI_PASSWORD: ${{ steps.esc-secrets.outputs.PYPI_API_TOKEN }}
         #{{- end }}#
+        NODE_AUTH_TOKEN: ""
         SIGNING_KEY: ${{ steps.esc-secrets.outputs.JAVA_SIGNING_KEY }}
         SIGNING_KEY_ID: ${{ steps.esc-secrets.outputs.JAVA_SIGNING_KEY_ID }}
         SIGNING_PASSWORD: ${{ steps.esc-secrets.outputs.JAVA_SIGNING_PASSWORD }}
@@ -219,6 +221,7 @@ jobs:
       with:
         sdk: #{{ .Config.Publish.SDK }}#,!java
         version: ${{ inputs.version }}
+        npmTrustedPublishing: true
         nugetTrustedPublishing: #{{ .Config.NuGetTrustedPublishing }}#
         #{{- if .Config.NuGetTrustedPublishing }}#
         nugetUser: ${{ steps.esc-secrets.outputs.NUGET_USER }}
@@ -231,6 +234,7 @@ jobs:
         PYPI_USERNAME: __token__
         PYPI_PASSWORD: ${{ steps.esc-secrets.outputs.PYPI_API_TOKEN }}
         #{{- end }}#
+        NODE_AUTH_TOKEN: ""
         SIGNING_KEY: ${{ steps.esc-secrets.outputs.JAVA_SIGNING_KEY }}
         SIGNING_KEY_ID: ${{ steps.esc-secrets.outputs.JAVA_SIGNING_KEY_ID }}
         SIGNING_PASSWORD: ${{ steps.esc-secrets.outputs.JAVA_SIGNING_PASSWORD }}
