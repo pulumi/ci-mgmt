@@ -182,6 +182,14 @@ func getDeletedFiles(templateName string) []string {
 			".goreleaser.prerelease.yml",
 			".github/actions/setup-tools",
 			"scripts/plugins.mk",
+			// The community PR comment workflow now lives in the internal
+			// templates only, since /run-acceptance-tests does not exist here.
+			".github/workflows/pull-request.yml",
+		}
+	case "external-native-provider":
+		return []string{
+			// See external-bridged-provider.
+			".github/workflows/pull-request.yml",
 		}
 	case "generic":
 		return []string{
@@ -198,6 +206,8 @@ func getDeletedFiles(templateName string) []string {
 		return []string{
 			".github/actions/setup-tools",
 			"scripts/plugins.mk",
+			// See external-bridged-provider.
+			".github/workflows/pull-request.yml",
 		}
 	default:
 		return nil

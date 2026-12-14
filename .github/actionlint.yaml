@@ -32,10 +32,6 @@ paths:
     ignore:
       - 'property ".*" is not defined in object type {}'
 
-  ".github/workflows/community-moderation.yml":
-    ignore:
-      - 'property ".*" is not defined in object type {}'
-
   ".github/workflows/main-post-build.yml":
     ignore:
       - 'property ".*" is not defined in object type {}'
@@ -45,10 +41,6 @@ paths:
       - 'property ".*" is not defined in object type {}'
 
   ".github/workflows/prerequisites.yml":
-    ignore:
-      - 'property ".*" is not defined in object type {}'
-
-  ".github/workflows/pull-request.yml":
     ignore:
       - 'property ".*" is not defined in object type {}'
 
