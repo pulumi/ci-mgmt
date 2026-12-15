@@ -275,5 +275,11 @@ useNodejsPackageGenSdk: false
 # Enables Python SDK generation via package gen-sdk
 usePythonPackageGenSdk: false
 
+# Publish the README that SDK generation writes (the schema's
+# language.<lang>.readme) in the Node.js and Python packages, instead of the
+# repository's root README.md. Set language.nodejs.readme and
+# language.python.readme in the schema before enabling this.
+useGeneratedSdkReadmes: false
+
 # Version of mise to use
 mise-version: 2026.10.21

@@ -19,6 +19,7 @@ providerDefaultBranch: main
 template: generic
 shards: 6
 useProviderBinarySchemaGen: true
+useGeneratedSdkReadmes: true
 testProviderCmd: >-
   cd provider && $(GO_TEST_EXEC) -v -short
   -coverprofile="coverage.txt"
