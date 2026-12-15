@@ -129,6 +129,11 @@ jobs:
         uses: #{{ .Config.ActionVersions.SetupGcloud }}#
         with:
           install_components: gke-gcloud-auth-plugin
+          # gcloud >= 593.0.0 fails `components install` non-interactively on Windows
+          # ("Cannot use bundled Python installation"). Pin Windows to the last known
+          # good version until fixed upstream, then remove.
+          # Upstream bug: https://issuetracker.google.com/issues/597027009
+          version: ${{ matrix.runner == 'windows-latest' && '591.0.0' || 'latest' }}
       #{{- end }}#
       #{{- if .Config.GCPRegistry }}#
       - name: Login to Google Cloud Registry
