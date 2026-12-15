@@ -449,10 +449,9 @@ jobs:
   publish_sdks:
     name: publish_sdks
     needs: publish
-    # publish.yml's jobs can only narrow these; publish_go_sdk inherits them as is.
+    # publish.yml's jobs can only narrow these.
     permissions:
       contents: write
-      pull-requests: write
       id-token: write
     uses: ./.github/workflows/publish.yml
     secrets: inherit
