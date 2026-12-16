@@ -401,6 +401,11 @@ func TestPublishPublishes(t *testing.T) {
 		{"All", "nodejs", true},
 		{"NodeJS,Python", "python", true},
 		{"ALL,!Java", "java", false},
+		{"dotnet", "dotnet", true},
+		{"dotnet", "nodejs", false},
+		{"nodejs,!nodejs", "nodejs", false},
+		{"all,!all", "nodejs", false},
+		{"all,!all", "java", false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.sdk+"/"+tt.language, func(t *testing.T) {

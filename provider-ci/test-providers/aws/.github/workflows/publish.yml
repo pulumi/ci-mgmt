@@ -43,7 +43,9 @@ jobs:
       if: inputs.skipGoSdk && inputs.isPrerelease == false
       run: echo "Can't skip Go SDK for stable releases. This is likely a bug in the calling workflow." && exit 1
     - name: Validate skipJavaSdk
-      # A skipped publish_java would also skip create_docs_build and clean_up_release_labels.
+      # A stable release must publish Java. A skipped publish_java would also skip
+      # create_docs_build and clean_up_release_labels: a skip propagates down the whole
+      # needs chain, past publish_sdk's own status check (actions/runner#2205).
       if: inputs.skipJavaSdk && inputs.isPrerelease == false
       run: echo "Can't skip Java SDK for stable releases. This is likely a bug in the calling workflow." && exit 1
     - name: Checkout Repo
@@ -292,13 +294,13 @@ jobs:
       env:
         PYPI_PASSWORD: ""
     # Read after the publisher has extracted the built SDK over sdk/python; the
-    # checked-in pyproject.toml only carries a placeholder version.
+    # checked-in pyproject.toml only carries a placeholder version. Uses the stdlib
+    # tomllib (Python 3.11+) so nothing is installed into this id-token job.
     - name: Extract python version
       id: python_version
       working-directory: sdk/python
       run: |
-        pip install toml-cli==0.7.0
-        version=$(toml get --toml-path pyproject.toml project.version)
+        version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
         echo "version=${version}" >> "$GITHUB_OUTPUT"
 
   publish_java:
@@ -521,8 +523,9 @@ jobs:
 
   verify_release:
     name: verify_release
-    # A skipped publish_<language> job (skipJavaSdk on the default branch) would
-    # otherwise skip this job through publish_sdk.
+    # Not redundant with publish_sdk's identical check: the implicit success() also fails
+    # when any job further up the needs chain was skipped (actions/runner#2205).
+    # Default-branch prereleases skip publish_java (skipJavaSdk).
     if: ${{ !cancelled() && !failure() }}
     needs: publish_sdk
     permissions:
