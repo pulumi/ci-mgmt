@@ -374,6 +374,50 @@ func TestGeneratePackageDeletesStaleMisePublishConfig(t *testing.T) {
 	}
 }
 
+// Templates without the internal community PR workflows must delete a stale
+// pull-request.yml even when clean-github-workflows is off.
+func TestGeneratePackageDeletesStalePullRequestWorkflow(t *testing.T) {
+	for _, templateName := range []string{
+		"external-bridged-provider",
+		"external-native-provider",
+		"parameterized-go",
+	} {
+		t.Run(templateName, func(t *testing.T) {
+			outDir := t.TempDir()
+
+			config, err := loadDefaultConfig()
+			if err != nil {
+				t.Fatal(err)
+			}
+			config.Provider = "xyz"
+			config.ESC.Enabled = true
+			config.CleanGithubWorkflows = false
+
+			stale := filepath.Join(outDir, ".github", "workflows", "pull-request.yml")
+			if err := os.MkdirAll(filepath.Dir(stale), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(stale, []byte("on:\n  pull_request_target: {}\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+
+			if err := GeneratePackage(GenerateOpts{
+				RepositoryName: "pulumi/pulumi-xyz",
+				OutDir:         outDir,
+				TemplateName:   templateName,
+				Config:         config,
+				SkipMigrations: true,
+			}); err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := os.Stat(stale); !os.IsNotExist(err) {
+				t.Fatalf("expected .github/workflows/pull-request.yml to be absent, got err %v", err)
+			}
+		})
+	}
+}
+
 func TestLoadDefaultConfigLoadsMiseActionVersion(t *testing.T) {
 	config, err := loadDefaultConfig()
 	if err != nil {
