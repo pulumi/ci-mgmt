@@ -89,7 +89,7 @@ To add a new provider:
 1. Commit the changes and open a pull request.
 
 1. To receive a pull request with your new config files, you can run the
-   [Update Workflows, Single Bridged Provider](https://github.com/pulumi/ci-mgmt/actions/workflows/update-workflows-single-bridged-provider.yml)
+   [Update GH workflows, single provider](https://github.com/pulumi/ci-mgmt/actions/workflows/update-workflows-single-bridged-provider.yml)
    workflow run, using your provider name as the input.
    Another option is to wait for the nightly cronjob to send this pull request automatically.
 
@@ -186,9 +186,9 @@ You can apply ad-hoc source edits across provider repositories even on files tha
 - stand up a PR to ci-mgmt
 
 - trigger an action such as
-  [update-workflows-bridged-providers.yml](https://github.com/pulumi/ci-mgmt/actions/workflows/update-workflows-bridged-providers.yml)
-  from the PR; this will create PRs that synchronize the selected repositories with ci-mgmt and apply the source
-  migration as part of the change
+  [Update GH workflows, single provider](https://github.com/pulumi/ci-mgmt/actions/workflows/update-workflows-single-bridged-provider.yml)
+  from the PR branch; this will create a PR that synchronizes the selected repository with ci-mgmt and applies the
+  source migration as part of the change
 
 - merge the PR to ci-mgmt
 
