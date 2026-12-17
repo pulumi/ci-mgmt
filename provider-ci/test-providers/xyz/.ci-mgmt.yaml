@@ -21,3 +21,7 @@ publishRegistry: false
 # Exercise building the provider binary in the fanout test_provider job for
 # providers whose unit tests load the plugin from ./bin. See pulumi/ci-mgmt#2336.
 testProviderNeedsProviderBinary: true
+# Exercise the publish workflow with languages filtered out (no publish_python
+# or publish_java job, no python_version output). Test-only, not in pulumi-xyz.
+publish:
+    sdk: all,!python,!java

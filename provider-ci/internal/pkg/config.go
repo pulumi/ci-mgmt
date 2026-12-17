@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"gopkg.in/yaml.v3"
@@ -517,15 +518,25 @@ type publish struct {
 	SDK             string `yaml:"sdk"`
 	CDN             bool   `yaml:"cdn"`
 	// PulumiVersion, when set, overrides the Pulumi CLI version used by the
-	// publish_sdk job, e.g. 3.274.1. By default mise installs the CLI version
+	// publish_nodejs job (`pulumi package publish-sdk`), e.g. 3.274.1. By default mise installs the CLI version
 	// matching the github.com/pulumi/pulumi/pkg/v3 version in go.mod. This
 	// lets a maintenance branch whose go.mod pins an older pkg version publish
 	// SDKs with a newer CLI (for example one required by
 	// pulumi-package-publisher) without bumping go.mod. It is rendered into
-	// .config/mise.publish.toml, which the publish_sdk job layers over
+	// .config/mise.publish.toml, which the publish_nodejs job layers over
 	// .config/mise.toml via MISE_ENV=publish. Must be an exact version such
 	// as 3.274.1.
 	PulumiVersion string `yaml:"pulumiVersion"`
+}
+
+// Publishes reports whether the publish.sdk filter includes language. It
+// mirrors pulumi-package-publisher's own filter, including its substring
+// matching and its case-insensitivity (GitHub's contains()), so a job exists
+// exactly when the publisher would publish.
+func (p publish) Publishes(language string) bool {
+	sdk := strings.ToLower(p.SDK)
+	all := strings.Contains(sdk, "all") && !strings.Contains(sdk, "!all")
+	return (all || strings.Contains(sdk, language)) && !strings.Contains(sdk, "!"+language)
 }
 
 func loadDefaultConfig() (Config, error) {

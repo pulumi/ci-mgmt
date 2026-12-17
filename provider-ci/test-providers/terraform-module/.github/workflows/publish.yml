@@ -41,6 +41,12 @@ jobs:
     - name: Validate skipGoSdk
       if: inputs.skipGoSdk && inputs.isPrerelease == false
       run: echo "Can't skip Go SDK for stable releases. This is likely a bug in the calling workflow." && exit 1
+    - name: Validate skipJavaSdk
+      # A stable release must publish Java. A skipped publish_java would also skip
+      # create_docs_build and clean_up_release_labels: a skip propagates down the whole
+      # needs chain, past publish_sdk's own status check (actions/runner#2205).
+      if: inputs.skipJavaSdk && inputs.isPrerelease == false
+      run: echo "Can't skip Java SDK for stable releases. This is likely a bug in the calling workflow." && exit 1
     - name: Checkout Repo
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -161,6 +167,10 @@ jobs:
 
   verify_release:
     name: verify_release
+    # Not redundant with publish_sdk's identical check: the implicit success() also fails
+    # when any job further up the needs chain was skipped (actions/runner#2205).
+    # Default-branch prereleases skip publish_java (skipJavaSdk).
+    if: ${{ !cancelled() && !failure() }}
     needs: publish
     permissions:
       contents: write
