@@ -154,7 +154,7 @@ jobs:
 
             ## Rebasing this PR
 
-            If this PR falls behind `${{ steps.pr-text.outputs.target_branch }}` on pulumi-${{ inputs.provider_name }} and needs to be regenerated against the latest tip, dispatch [`update-workflows-single-bridged-provider`](https://github.com/pulumi/ci-mgmt/actions/workflows/update-workflows-single-bridged-provider.yml):
+            If this PR falls behind `${{ steps.pr-text.outputs.target_branch }}` on pulumi-${{ inputs.provider_name }} and needs to be regenerated against the latest tip, dispatch the [Update GH workflows, single provider](https://github.com/pulumi/ci-mgmt/actions/workflows/update-workflows-single-bridged-provider.yml) workflow:
 
             ```sh
             gh workflow run update-workflows-single-bridged-provider.yml \

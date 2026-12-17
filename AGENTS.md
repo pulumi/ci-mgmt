@@ -379,7 +379,7 @@ gh workflow run update-workflows-single-bridged-provider.yml \
   -f automerge=false
 ```
 
-That workflow delegates to `update-workflows.yml`, which checks out ci-mgmt at the dispatched ref, runs `go run ./... generate` against the real provider repo, and opens a PR there via `peter-evans/create-pull-request`. The CI on that PR then runs your candidate templates for real. Despite the "bridged" in the workflow name, it works for native providers too.
+That workflow delegates to `update-workflows.yml`, which checks out ci-mgmt at the dispatched ref, runs `go run ./... generate` against the real provider repo, and opens a PR there via `peter-evans/create-pull-request`. The CI on that PR then runs your candidate templates for real. Despite the "bridged" in the workflow name, it works for any provider in `provider-ci/providers.json`, native and generic included.
 
 **Choosing providers:**
 - Pick providers that actually exercise the changed template path.

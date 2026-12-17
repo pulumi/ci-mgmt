@@ -1,8 +1,10 @@
 permissions: write-all # Equivalent to default permissions plus id-token: write
-# Generates a PR for the files in provider-ci/providers/* to the corresponding
-# Pulumi provider. Note that this workflow does not generate any files -
-# workflows must already be generated and committed to this repo when this
-# workflow is run.
+# Regenerates the CI files of a single provider repo and opens a PR with the
+# result. Works for any provider in provider-ci/providers.json, bridged, native
+# or generic: update-workflows.yml generates from the provider's own
+# .ci-mgmt.yaml, whose `template:` selects the templates. The "bridged" in this
+# file's name is historical and kept so existing links and `gh workflow run`
+# invocations keep working.
 name: Update GH workflows, single provider
 "on":
   workflow_dispatch:
