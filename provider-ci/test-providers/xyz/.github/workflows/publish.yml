@@ -242,9 +242,10 @@ jobs:
       with:
         sdk: dotnet
         version: ${{ inputs.version }}
-        nugetTrustedPublishing: false
+        nugetTrustedPublishing: true
+        nugetUser: ${{ steps.esc-secrets.outputs.NUGET_USER }}
       env:
-        NUGET_PUBLISH_KEY: ${{ steps.esc-secrets.outputs.NUGET_PUBLISH_KEY }}
+        NUGET_PUBLISH_KEY: ""
 
   publish_sdk:
     name: publish_sdk
