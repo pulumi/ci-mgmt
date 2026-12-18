@@ -64,6 +64,7 @@ assignees: ''
 - [ ] [coreweave](https://github.com/pulumi/pulumi-coreweave)
 - [ ] [databricks](https://github.com/pulumi/pulumi-databricks)
 - [ ] [dbtcloud](https://github.com/pulumi/pulumi-dbtcloud)
+- [ ] [delivery](https://github.com/pulumi/pulumi-delivery)
 - [ ] [dnsimple](https://github.com/pulumi/pulumi-dnsimple)
 - [ ] [ec](https://github.com/pulumi/pulumi-ec)
 - [ ] [external](https://github.com/pulumi/pulumi-external)
