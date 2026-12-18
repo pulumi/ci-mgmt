@@ -78,13 +78,12 @@ type Config struct {
 
 	// NuGetTrustedPublishing publishes NuGet packages with GitHub Actions OIDC
 	// instead of NUGET_PUBLISH_KEY, logging in as the NUGET_USER ESC secret.
-	// Defaults to false so providers opt in only after nuget.org has a trusted
-	// publishing policy for publish.yml.
+	// Defaults to true. Set it to false to keep publishing with NUGET_PUBLISH_KEY.
 	NuGetTrustedPublishing bool `yaml:"nugetTrustedPublishing"`
 
 	// PyPITrustedPublishing publishes PyPI packages with GitHub Actions OIDC
-	// instead of PYPI_PASSWORD. Defaults to false so providers opt in only after
-	// PyPI has a trusted publisher for publish.yml.
+	// instead of PYPI_PASSWORD. Defaults to true. Set it to false to keep
+	// publishing with PYPI_PASSWORD.
 	PyPITrustedPublishing bool `yaml:"pypiTrustedPublishing"`
 
 	// CheckoutSubmodules is used for all checkouts during CI. Defaults to

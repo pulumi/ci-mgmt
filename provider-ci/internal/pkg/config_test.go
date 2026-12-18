@@ -44,6 +44,48 @@ disableMajorProviderUpgrades: true
 	}
 }
 
+func TestLoadLocalConfigTrustedPublishingDefaults(t *testing.T) {
+	tests := []struct {
+		name   string
+		config string
+		want   bool
+	}{
+		{name: "bridged unset", config: "provider: aws\n", want: true},
+		{name: "native unset", config: "provider: command\ntemplate: native\n", want: true},
+		{
+			name:   "bridged explicit false",
+			config: "provider: aws\nnugetTrustedPublishing: false\npypiTrustedPublishing: false\n",
+			want:   false,
+		},
+		{
+			name:   "native explicit false",
+			config: "provider: command\ntemplate: native\nnugetTrustedPublishing: false\npypiTrustedPublishing: false\n",
+			want:   false,
+		},
+		{name: "external-bridged-provider unset", config: "provider: xyz\ntemplate: external-bridged-provider\n", want: true},
+		{name: "external-native-provider unset", config: "provider: xyz\ntemplate: external-native-provider\n", want: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			configPath := filepath.Join(t.TempDir(), ".ci-mgmt.yaml")
+			if err := os.WriteFile(configPath, []byte(tt.config), 0o600); err != nil {
+				t.Fatal(err)
+			}
+
+			config, err := LoadLocalConfig(configPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if config.NuGetTrustedPublishing != tt.want {
+				t.Errorf("nugetTrustedPublishing = %v, want %v", config.NuGetTrustedPublishing, tt.want)
+			}
+			if config.PyPITrustedPublishing != tt.want {
+				t.Errorf("pypiTrustedPublishing = %v, want %v", config.PyPITrustedPublishing, tt.want)
+			}
+		})
+	}
+}
+
 func TestLoadLocalConfigAcceptsDeprecatedDisableAgenticWorkflows(t *testing.T) {
 	dir := t.TempDir()
 
