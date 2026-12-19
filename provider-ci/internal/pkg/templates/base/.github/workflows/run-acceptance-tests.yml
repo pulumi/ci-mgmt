@@ -120,6 +120,7 @@ jobs:
     - name: Checkout Repo
       uses: #{{ .Config.ActionVersions.Checkout }}#
       with:
+        ref: ${{ env.PR_COMMIT_SHA }}
         #{{- if .Config.CheckoutSubmodules }}#
         submodules: #{{ .Config.CheckoutSubmodules }}#
         #{{- end }}#
@@ -196,6 +197,7 @@ jobs:
     - name: Checkout Repo
       uses: #{{ .Config.ActionVersions.Checkout }}#
       with:
+        ref: ${{ env.PR_COMMIT_SHA }}
         #{{- if .Config.CheckoutSubmodules }}#
         submodules: #{{ .Config.CheckoutSubmodules }}#
         #{{- end }}#
