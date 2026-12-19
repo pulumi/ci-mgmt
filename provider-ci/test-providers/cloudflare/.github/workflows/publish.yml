@@ -371,46 +371,33 @@ jobs:
     - publish_java
     if: ${{ !cancelled() && !failure() }}
     runs-on: pulumi-ubuntu-8core
+    permissions:
+      contents: write # Pushes the Go SDK tag.
     outputs:
       python_version: ${{ needs.publish_python.outputs.python_version }}
+    # No ESC: mise authenticates with the job token, and publish-go-sdk-action pushes
+    # the tag with GITHUB_TOKEN from its own checkout.
     steps:
     - name: Checkout Repo
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         # Persist credentials so we can push back to the repo
-        persist-credentials: true    
-    - id: esc-auth
-      name: Authenticate with Pulumi Cloud
-      uses: pulumi/auth-actions@141415910c3beb54e03b48e9057c204c97b956f2
-      with:
-        export-environment-variables: "false"
-        organization: pulumi
-        requested-token-type: urn:pulumi:token-type:access_token:organization
-    - id: esc-secrets
-      name: Fetch secrets from ESC
-      uses: pulumi/esc-action@ce885ce2ea6bf59194b7b0a3e94a4d3f7bacece0
-      with:
-        environment: github-secrets/${{ github.repository_owner }}-${{ github.event.repository.name }}
-        export-environment-variables: "false"
-        pulumi-access-token: ${{ steps.esc-auth.outputs.pulumi-access-token }}
-    - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-      id: app-auth
-      with:
-        app-id: ${{ steps.esc-secrets.outputs.PULUMI_PROVIDER_AUTOMATION_APP_ID }}
-        private-key: ${{ steps.esc-secrets.outputs.PULUMI_PROVIDER_AUTOMATION_PRIVATE_KEY }}
-        owner: ${{ github.repository_owner }}
+        persist-credentials: true
     - name: Setup mise
       uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       env:
         MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
+        # The postinstall hook runs `mise deps`, which needs experimental features. With
+        # them off the hook fails with a logged warning instead of installing the rest
+        # of the toolchain, so only install_args is installed.
+        MISE_EXPERIMENTAL: "false"
       with:
         version: 2026.10.21
         add_shims_to_path: false
-        github_token: ${{ steps.app-auth.outputs.token }}
-        # only saving the cache in the prerequisites job
-        cache_save: false
-    - name: Install project dependencies
-      run: mise deps install
+        github_token: ${{ github.token }}
+        cache: false
+        # publish-go-sdk-action runs `go get` on the new tag to warm the module cache.
+        install_args: go
     - name: Download Go SDK
       uses: ./.github/actions/download-sdk
       with:
