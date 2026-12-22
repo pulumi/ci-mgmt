@@ -295,10 +295,14 @@ jobs:
     #{{- end }}#
     if: ${{ !cancelled() && !failure() }}
     runs-on: #{{ .Config.Runner.Default }}#
+    permissions:
+      contents: write # Pushes the Go SDK tag.
 #{{- if .Config.Publish.Publishes "python" }}#
     outputs:
       python_version: ${{ needs.publish_python.outputs.python_version }}
 #{{- end }}#
+    # No ESC: mise authenticates with the job token, and publish-go-sdk-action pushes
+    # the tag with GITHUB_TOKEN from its own checkout.
     steps:
     - name: Checkout Repo
       uses: #{{ .Config.ActionVersions.Checkout }}#
@@ -308,27 +312,9 @@ jobs:
         #{{- end }}#
         # Persist credentials so we can push back to the repo
         persist-credentials: true
-    #{{- .Config | renderEscStep | indent 4 }}#
-#{{- if .Config.GitHubApp.Enabled }}#
-    - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-      id: app-auth
-      with:
-        app-id: ${{ steps.esc-secrets.outputs.PULUMI_PROVIDER_AUTOMATION_APP_ID }}
-        private-key: ${{ steps.esc-secrets.outputs.PULUMI_PROVIDER_AUTOMATION_PRIVATE_KEY }}
-        owner: ${{ github.repository_owner }}
-#{{- end }}#
-    - name: Setup mise
-      uses: #{{ .Config.ActionVersions.MiseAction }}#
-      env:
-        MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
-      with:
-        version: #{{ .Config.MiseVersion }}#
-        add_shims_to_path: false
-        github_token: #{{ if .Config.GitHubApp.Enabled }}#${{ steps.app-auth.outputs.token }}#{{ else }}#${{ steps.esc-secrets.outputs.PULUMI_BOT_TOKEN }}#{{ end }}#
-        # only saving the cache in the prerequisites job
-        cache_save: false
-    - name: Install project dependencies
-      run: mise deps install
+#{{- template "publish-mise" .Config }}#
+        # publish-go-sdk-action runs `go get` on the new tag to warm the module cache.
+        install_args: go
     - name: Download Go SDK
       uses: ./.github/actions/download-sdk
       with:
