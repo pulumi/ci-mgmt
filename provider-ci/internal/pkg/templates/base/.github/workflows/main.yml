@@ -86,6 +86,8 @@ jobs:
     name: publish
     permissions:
       contents: write
+      issues: write
+      pull-requests: write
       id-token: write
     needs:
       - prerequisites
@@ -104,28 +106,20 @@ jobs:
   tag_release_if_labeled_needs_release:
     name: Tag release if labeled as needs-release
     needs: publish
+    if: ${{ github.repository_owner == 'pulumi' }}
     runs-on: #{{ .Config.Runner.Default }}#
     permissions:
       contents: read
-      id-token: write # For ESC secrets.
+      pull-requests: read
+      id-token: write
     steps:
-    - name: Checkout Repo
-      uses: #{{ .Config.ActionVersions.Checkout }}#
-      with:
-        persist-credentials: false
-    #{{- .Config | renderEscStep | indent 4 }}#
     - name: check if this commit needs release
-      if: ${{ env.RELEASE_BOT_ENDPOINT != '' }}
-      uses: pulumi/action-release-by-pr-label@main
+      uses: #{{ .Config.ActionVersions.ReleaseByPrLabel }}#
       with:
         command: "release-if-needed"
         repo: ${{ github.repository }}
         commit: ${{ github.sha }}
-        slack_channel: C02MGR8JVST
-      env:
-        RELEASE_BOT_ENDPOINT: ${{ steps.esc-secrets.outputs.RELEASE_BOT_ENDPOINT }}
-        RELEASE_BOT_KEY: ${{ steps.esc-secrets.outputs.RELEASE_BOT_KEY }}
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        slack-channel: C02MGR8JVST
 
   test:
     uses: ./.github/workflows/test.yml

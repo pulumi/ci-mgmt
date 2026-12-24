@@ -272,28 +272,20 @@ jobs:
   tag_release_if_labeled_needs_release:
     name: Tag release if labeled as needs-release
     needs: publish
+    if: ${{ github.repository_owner == 'pulumi' }}
     runs-on: #{{ .Config.Runner.Default }}#
     permissions:
       contents: read
-      id-token: write # For ESC secrets.
+      pull-requests: read
+      id-token: write
     steps:
-    - name: Checkout Repo
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        lfs: true
-#{{- .Config | renderEscStep | indent 4 }}#
     - name: check if this commit needs release
-      if: ${{ env.RELEASE_BOT_ENDPOINT != '' }}
-      uses: pulumi/action-release-by-pr-label@main
+      uses: #{{ .Config.ActionVersions.ReleaseByPrLabel }}#
       with:
         command: "release-if-needed"
         repo: ${{ github.repository }}
         commit: ${{ github.sha }}
-        slack_channel: C02MGR8JVST
-      env:
-        RELEASE_BOT_ENDPOINT: ${{ steps.esc-secrets.outputs.RELEASE_BOT_ENDPOINT }}
-        RELEASE_BOT_KEY: ${{ steps.esc-secrets.outputs.RELEASE_BOT_KEY }}
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        slack-channel: C02MGR8JVST
 
   test:
     runs-on: #{{ if eq .Config.Provider "command" }}#ubuntu-latest#{{ else }}#pulumi-ubuntu-8core#{{ end }}#

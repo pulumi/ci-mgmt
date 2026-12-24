@@ -470,6 +470,16 @@ func TestLoadDefaultConfigLoadsMiseActionVersion(t *testing.T) {
 	}
 }
 
+func TestLoadDefaultConfigLoadsReleaseByPrLabelActionVersion(t *testing.T) {
+	config, err := loadDefaultConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(config.ActionVersions.ReleaseByPrLabel, "pulumi/engineering-system/actions/release-by-pr-label@") {
+		t.Fatalf("expected ActionVersions.ReleaseByPrLabel to be populated from action-versions.yml, got %q", config.ActionVersions.ReleaseByPrLabel)
+	}
+}
+
 func TestPublishPublishes(t *testing.T) {
 	tests := []struct {
 		sdk      string

@@ -526,8 +526,6 @@ func renderGlobalEnv(v any) (string, error) {
 			env["AWS_CORP_S3_UPLOAD_SECRET_ACCESS_KEY"] = "${{ secrets.AWS_CORP_S3_UPLOAD_SECRET_ACCESS_KEY }}"
 			env["CODECOV_TOKEN"] = "${{ secrets.CODECOV_TOKEN }}"
 			env["PULUMI_BOT_TOKEN"] = "${{ secrets.PULUMI_BOT_TOKEN }}"
-			env["RELEASE_BOT_ENDPOINT"] = "${{ secrets.RELEASE_BOT_ENDPOINT }}"
-			env["RELEASE_BOT_KEY"] = "${{ secrets.RELEASE_BOT_KEY }}"
 			env["S3_COVERAGE_BUCKET_NAME"] = "${{ secrets.S3_COVERAGE_BUCKET_NAME }}"
 			env["SLACK_WEBHOOK_URL"] = "${{ secrets.SLACK_WEBHOOK_URL }}"
 		}
@@ -580,8 +578,6 @@ func renderPublishEnv(v any) (string, error) {
 			env["AWS_UPLOAD_ROLE_ARN"] = "${{ secrets.AWS_UPLOAD_ROLE_ARN }}"
 			env["CODECOV_TOKEN"] = "${{ secrets.CODECOV_TOKEN }}"
 			env["PULUMI_BOT_TOKEN"] = "${{ secrets.PULUMI_BOT_TOKEN }}"
-			env["RELEASE_BOT_ENDPOINT"] = "${{ secrets.RELEASE_BOT_ENDPOINT }}"
-			env["RELEASE_BOT_KEY"] = "${{ secrets.RELEASE_BOT_KEY }}"
 		}
 	}
 
