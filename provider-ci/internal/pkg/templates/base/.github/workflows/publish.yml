@@ -399,28 +399,17 @@ jobs:
     needs: publish_sdk
     #{{- end }}#
     runs-on: #{{ .Config.Runner.Default }}#
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
     steps:
-    - name: Checkout Repo
-      uses: #{{ .Config.ActionVersions.Checkout }}#
-      with:
-        persist-credentials: false
-    #{{- .Config | renderEscStep | indent 4 }}#
-#{{- if .Config.GitHubApp.Enabled }}#
-    - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-      id: app-auth
-      with:
-        app-id: ${{ steps.esc-secrets.outputs.PULUMI_PROVIDER_AUTOMATION_APP_ID }}
-        private-key: ${{ steps.esc-secrets.outputs.PULUMI_PROVIDER_AUTOMATION_PRIVATE_KEY }}
-        owner: ${{ github.repository_owner }}
-#{{- end }}#
     - name: Clean up release labels
-      uses: pulumi/action-release-by-pr-label@main
+      uses: #{{ .Config.ActionVersions.ReleaseByPrLabel }}#
       with:
         command: "clean-up-release-labels"
         repo: ${{ github.repository }}
         commit: ${{ github.sha }}
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   verify_release:
     name: verify_release

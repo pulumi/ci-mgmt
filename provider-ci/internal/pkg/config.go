@@ -484,6 +484,7 @@ type actionVersions struct {
 	VerifyProviderRelease   string `yaml:"verifyProviderRelease"`
 	CreateGithubAppToken    string `yaml:"createGithubAppToken"`
 	MiseAction              string `yaml:"miseAction"`
+	ReleaseByPrLabel        string `yaml:"releaseByPrLabel"`
 }
 
 type toolVersions struct {
@@ -604,6 +605,8 @@ func loadDefaultConfig() (Config, error) {
 							config.ActionVersions.CreateGithubAppToken = uses
 						case "jdx/mise-action":
 							config.ActionVersions.MiseAction = uses
+						case "pulumi/engineering-system/actions/release-by-pr-label":
+							config.ActionVersions.ReleaseByPrLabel = uses
 						}
 					}
 				}
