@@ -54,7 +54,7 @@ jobs:
         persist-credentials: false    
     - id: esc-auth
       name: Authenticate with Pulumi Cloud
-      uses: pulumi/auth-actions@141415910c3beb54e03b48e9057c204c97b956f2
+      uses: pulumi/auth-actions@273044cc19e63ea565285da8edd4e059126a0bdb
       with:
         export-environment-variables: "false"
         organization: pulumi
@@ -183,7 +183,7 @@ jobs:
         # The publisher installs its own Node.js; this step only writes the npm registry config.
         registry-url: https://registry.npmjs.org
     - name: Publish Node.js SDK
-      uses: pulumi/pulumi-package-publisher@v0.3.0
+      uses: pulumi/pulumi-package-publisher@7ec360e8d9638717034579a39b143f0dadc20b74 # v0.3.0
       with:
         sdk: nodejs
         version: ${{ inputs.version }}
@@ -211,7 +211,7 @@ jobs:
         persist-credentials: false    
     - id: esc-auth
       name: Authenticate with Pulumi Cloud
-      uses: pulumi/auth-actions@141415910c3beb54e03b48e9057c204c97b956f2
+      uses: pulumi/auth-actions@273044cc19e63ea565285da8edd4e059126a0bdb
       with:
         export-environment-variables: "false"
         organization: pulumi
@@ -238,7 +238,7 @@ jobs:
         cache: false
         install_args: vfox:version-fox/vfox-dotnet
     - name: Publish .NET SDK
-      uses: pulumi/pulumi-package-publisher@v0.3.0
+      uses: pulumi/pulumi-package-publisher@7ec360e8d9638717034579a39b143f0dadc20b74 # v0.3.0
       with:
         sdk: dotnet
         version: ${{ inputs.version }}
@@ -267,7 +267,7 @@ jobs:
         persist-credentials: true    
     - id: esc-auth
       name: Authenticate with Pulumi Cloud
-      uses: pulumi/auth-actions@141415910c3beb54e03b48e9057c204c97b956f2
+      uses: pulumi/auth-actions@273044cc19e63ea565285da8edd4e059126a0bdb
       with:
         export-environment-variables: "false"
         organization: pulumi
