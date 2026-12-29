@@ -379,7 +379,18 @@ jobs:
     - name: Initialize submodules
       run: make init_submodules
     #{{- end }}#
+    #{{- if .Config.ProviderArchiveChecksums }}#
+    - name: Write test provider archive checksum
+      shell: bash
+      run: |
+        digest=$(sha256sum bin/provider.tar.gz)
+        printf '{"linux-amd64":"sha256:%s"}\n' "${digest%% *}" > "$RUNNER_TEMP/test-plugin-checksums.json"
+    #{{- end }}#
     - name: Generate SDK
+      #{{- if .Config.ProviderArchiveChecksums }}#
+      env:
+        PLUGIN_CHECKSUMS_FILE: ${{ runner.temp }}/test-plugin-checksums.json
+      #{{- end }}#
       run: make #{{ if eq .Config.Provider "command" }}#${{ matrix.language }}_sdk#{{ else if eq .Config.Provider "kubernetes" }}#${{ matrix.language }}_sdk#{{ else }}#generate_${{ matrix.language }}#{{ end }}#
     #{{- if ne .Config.Provider "command" }}##{{ if ne .Config.Provider "kubernetes" }}#
     - name: Build SDK

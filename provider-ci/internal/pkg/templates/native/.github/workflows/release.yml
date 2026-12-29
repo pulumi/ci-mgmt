@@ -228,7 +228,18 @@ jobs:
     - name: Initialize submodules
       run: make init_submodules
     #{{- end }}#
+    #{{- if .Config.ProviderArchiveChecksums }}#
+    - name: Write test provider archive checksum
+      shell: bash
+      run: |
+        digest=$(sha256sum bin/provider.tar.gz)
+        printf '{"linux-amd64":"sha256:%s"}\n' "${digest%% *}" > "$RUNNER_TEMP/test-plugin-checksums.json"
+    #{{- end }}#
     - name: Generate SDK
+      #{{- if .Config.ProviderArchiveChecksums }}#
+      env:
+        PLUGIN_CHECKSUMS_FILE: ${{ runner.temp }}/test-plugin-checksums.json
+      #{{- end }}#
       run: make #{{ if eq .Config.Provider "command" }}#${{ matrix.language }}_sdk#{{
         else if eq .Config.Provider "kubernetes" }}#${{ matrix.language }}_sdk#{{ else }}#generate_${{ matrix.language }}#{{ end }}#
     #{{- if ne .Config.Provider "command" }}##{{ if ne .Config.Provider "kubernetes" }}#
@@ -253,7 +264,7 @@ jobs:
     - name: Upload artifacts
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: ${{ matrix.language  }}-sdk.tar.gz
+        name: #{{ if .Config.ProviderArchiveChecksums }}#test-#{{ end }}#${{ matrix.language  }}-sdk.tar.gz
         path: ${{ github.workspace}}/sdk/${{ matrix.language }}.tar.gz
     - if: failure() && github.event_name == 'push'
       name: Notify Slack
@@ -318,6 +329,9 @@ jobs:
       uses: ./.github/actions/download-sdk
       with:
         language: ${{ matrix.language }}
+        #{{- if .Config.ProviderArchiveChecksums }}#
+        artifact-prefix: test-
+        #{{- end }}#
     - name: Update path
       run: echo "${{ github.workspace }}/bin" >> "$GITHUB_PATH"
     - name: Install Node dependencies
@@ -480,6 +494,50 @@ jobs:
       with:
         args: -p #{{ .Config.Parallel }}# release --clean --timeout 60m0s
         version: latest
+    #{{- if .Config.ProviderArchiveChecksums }}#
+    - name: Write provider archive checksums
+      shell: bash
+      env:
+        RELEASE_VERSION: ${{ steps.version.outputs.version }}
+      run: |
+        python3 - <<'PYTHON'
+        import hashlib
+        import itertools
+        import json
+        import os
+        from pathlib import Path
+
+        checksums = {}
+        for system, arch in itertools.product(("darwin", "linux", "windows"), ("amd64", "arm64")):
+            platform = f"{system}-{arch}"
+            archive = Path("dist") / (
+                f"pulumi-resource-{os.environ['PROVIDER']}-v{os.environ['RELEASE_VERSION']}-{platform}.tar.gz"
+            )
+            with archive.open("rb") as stream:
+                checksums[platform] = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+        Path("dist/plugin-checksums.json").write_text(json.dumps(checksums, indent=2) + "\n")
+        PYTHON
+    - name: Upload provider archive checksums
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: provider-archive-checksums
+        path: dist/plugin-checksums.json
+        if-no-files-found: error
+    #{{- range .Config.Languages }}#
+    - name: Build release SDK (#{{ . }}#)
+      env:
+        PLUGIN_CHECKSUMS_FILE: ${{ github.workspace }}/dist/plugin-checksums.json
+      run: make #{{ . }}#_sdk
+    - name: Tar release SDK (#{{ . }}#)
+      run: tar -zcf sdk/#{{ . }}#.tar.gz -C sdk/#{{ . }}# .
+    - name: Upload release SDK (#{{ . }}#)
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: #{{ . }}#-sdk.tar.gz
+        path: sdk/#{{ . }}#.tar.gz
+        if-no-files-found: error
+    #{{- end }}#
+    #{{- end }}#
     - if: failure() && github.event_name == 'push'
       name: Notify Slack
       uses: 8398a7/action-slack@77eaa4f1c608a7d68b38af4e3f739dcd8cba273e # v3.19.0
