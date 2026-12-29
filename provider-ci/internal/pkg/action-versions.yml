@@ -124,7 +124,7 @@ jobs:
         uses: repo-sync/pull-request@7e79a9f5dc3ad0ce53138f01df2fad14a04831c5 # v2.12.1
 
       - name: peter-evans/slash-command-dispatch
-        uses: peter-evans/slash-command-dispatch@9bdcd7914ec1b75590b790b844aa3b8eee7c683a # v5.0.2
+        uses: peter-evans/slash-command-dispatch@bd8f7821bf5a9bd2298333307f9068097c44dcb0 # v5.0.3
 
       - name: actions/upload-artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
