@@ -495,48 +495,7 @@ jobs:
         args: -p #{{ .Config.Parallel }}# release --clean --timeout 60m0s
         version: latest
     #{{- if .Config.ProviderArchiveChecksums }}#
-    - name: Write provider archive checksums
-      shell: bash
-      env:
-        RELEASE_VERSION: ${{ steps.version.outputs.version }}
-      run: |
-        python3 - <<'PYTHON'
-        import hashlib
-        import itertools
-        import json
-        import os
-        from pathlib import Path
-
-        checksums = {}
-        for system, arch in itertools.product(("darwin", "linux", "windows"), ("amd64", "arm64")):
-            platform = f"{system}-{arch}"
-            archive = Path("dist") / (
-                f"pulumi-resource-{os.environ['PROVIDER']}-v{os.environ['RELEASE_VERSION']}-{platform}.tar.gz"
-            )
-            with archive.open("rb") as stream:
-                checksums[platform] = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
-        Path("dist/plugin-checksums.json").write_text(json.dumps(checksums, indent=2) + "\n")
-        PYTHON
-    - name: Upload provider archive checksums
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      with:
-        name: provider-archive-checksums
-        path: dist/plugin-checksums.json
-        if-no-files-found: error
-    #{{- range .Config.Languages }}#
-    - name: Build release SDK (#{{ . }}#)
-      env:
-        PLUGIN_CHECKSUMS_FILE: ${{ github.workspace }}/dist/plugin-checksums.json
-      run: make #{{ . }}#_sdk
-    - name: Tar release SDK (#{{ . }}#)
-      run: tar -zcf sdk/#{{ . }}#.tar.gz -C sdk/#{{ . }}# .
-    - name: Upload release SDK (#{{ . }}#)
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      with:
-        name: #{{ . }}#-sdk.tar.gz
-        path: sdk/#{{ . }}#.tar.gz
-        if-no-files-found: error
-    #{{- end }}#
+#{{ .Splices.releaseSdkArtifacts | trimSuffix "\n" }}#
     #{{- end }}#
     - if: failure() && github.event_name == 'push'
       name: Notify Slack
