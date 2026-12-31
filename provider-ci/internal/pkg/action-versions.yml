@@ -86,7 +86,7 @@ jobs:
         uses: pulumi/engineering-system/actions/release-by-pr-label@eabb8cc67ba3e55d254ba77261a89fbd9fb155c393c0f2b0ef0ee3e12e646848 # v1.4.0
 
       - name: jdx/mise-action
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
 
       # GHA Utilities
 
