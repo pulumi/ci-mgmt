@@ -118,6 +118,9 @@ type Config struct {
 	// Languages controls which language SDKs get built and published.
 	Languages []string `yaml:"languages"`
 
+	// ProviderArchiveChecksums emits a checksum manifest for native provider release archives.
+	ProviderArchiveChecksums bool `yaml:"providerArchiveChecksums"`
+
 	// Env contains an assortment of properties for different purposes.
 	// Additional entries are added by individual providers for different
 	// reasons. All jobs currently get the same env for all steps but values
